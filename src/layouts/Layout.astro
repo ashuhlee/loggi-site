@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import displayFont from '../assets/fonts/lokeya.woff2?url';
+import alternateFont from '../assets/fonts/lokeya-alternate.woff2?url';
+import bodyFont from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
+import toast from '../assets/toast.svg?url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={toast} />
+    {[displayFont, alternateFont, bodyFont].map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />
+    ))}
+    <title>{title}</title>
+  </head>
+  <body id="top" class="grain">
+    <a class="sr-only focus:fixed focus:top-4 focus:left-4 focus:z-10 focus:not-sr-only focus:rounded-full focus:bg-white focus:px-5 focus:py-3" href="#main">
+      Skip to content
+    </a>
+    <slot />
+    <script>
+      import { gsap } from 'gsap';
+      import Lenis from 'lenis';
+
+      // Keep native touch scrolling and fall back to CSS for anchor navigation.
+      gsap.matchMedia().add('(any-pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+        const scroll = new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 });
+        return () => scroll.destroy();
+      });
+    </script>
+  </body>
+</html>

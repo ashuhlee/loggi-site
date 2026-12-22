@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import separator from '../../assets/separator.svg';
+
+const features: string[] = [
+  'Text logging', 'Voice logging', 'Photo estimates', 'Apple Health sync',
+  'Activity', 'Weight', 'Made for iPhone',
+];
+
+const copies = 4;
+---
+<div class="wave-top wave-bottom mt-2 mb-6">
+  <div class="marquee dark-section overflow-clip py-5.5 font-display text-body sm:text-meal lg:text-label">
+    <div class="track" style={{ '--copies': copies }}>
+      {Array.from({ length: copies }, (_, index) => (
+        <ul aria-label="Loggi highlights" aria-hidden={index !== 0} class="flex items-center">
+          {features.map((feature) => (
+            <li class="inline-flex items-center whitespace-nowrap">
+              {feature}
+              <Image src={separator} alt="" loading="eager" />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .marquee {
+    --gap: clamp(1rem, 2.5vw, 1.75rem);
+    margin-block: -1px;
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: roll 45s linear infinite;
+  }
+
+  ul {
+    flex: auto;
+    justify-content: space-around;
+  }
+
+  li {
+    gap: var(--gap);
+    padding-inline-end: var(--gap);
+  }
+
+  @keyframes roll {
+    to { transform: translateX(calc(-100% / var(--copies))); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track { display: block; width: auto; min-width: 0; animation: none; }
+    ul[aria-hidden="true"] { display: none; }
+    ul { flex-wrap: wrap; justify-content: center; gap: 0.75rem var(--gap); padding-inline: var(--spacing-gutter); }
+    li { gap: 0.5rem; padding: 0; }
+  }
+</style>

@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import check from '../../assets/check.svg';
+import Waveform from '../../assets/waveform.svg';
+import star from '../../assets/hero-star.svg';
+import dot from '../../assets/quote-dot.svg';
+
+const foods: { name: string; color: string }[] = [
+  { name: 'Eggs × 2', color: 'bg-peach' },
+  { name: 'Toast', color: 'bg-lilac' },
+  { name: 'Oat latte', color: 'bg-oat' },
+];
+---
+<figure aria-label="Example voice log" class="meal mx-auto w-full max-w-meal">
+  <div class="panel grain relative flex flex-col bg-blush text-ink">
+    <Image src={star} alt="" loading="eager" class="absolute -top-7 -left-5 sm:-left-8.75" />
+    <blockquote class="relative self-end rounded-bubble rounded-br-md bg-white font-medium">
+      <span aria-hidden="true">“</span>Two eggs on toast and an oat latte with whipped cream<span aria-hidden="true">”</span>
+      <Image src={dot} alt="" loading="eager" class="absolute top-full right-0 mt-3" />
+    </blockquote>
+    <Waveform data-voice-waveform aria-hidden="true" class="self-center text-waveform" />
+    <figcaption class="flex flex-col rounded-bubble bg-white">
+      <Image src={check} alt="" loading="eager" />
+      <div class="grid gap-0.5">
+        <strong class="font-display font-normal">Breakfast logged</strong>
+        <span class="font-semibold text-caption">600 calories</span>
+      </div>
+      <ul class="flex flex-wrap">
+        {foods.map(({ name, color }) => (
+          <li class:list={['grain rounded-full font-semibold', color]}>{name}</li>
+        ))}
+      </ul>
+    </figcaption>
+  </div>
+</figure>
+
+<script>
+  import { gsap } from 'gsap';
+
+  // Each syllable has a relative emphasis and a duration in seconds.
+  const syllables = [
+    [0.75, 0.24], [1, 0.3], [0.42, 0.16], [0.92, 0.48], // Two eggs on toast
+    [0.45, 0.15], [0.38, 0.17], [0.95, 0.29], [0.85, 0.23], [0.58, 0.4], // and an oat latte
+    [0.5, 0.18], [0.9, 0.24], [0.78, 0.35], // with whipped cream
+  ] as const;
+
+  document.querySelectorAll<SVGSVGElement>('[data-voice-waveform]').forEach((waveform) => {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const bars = Array.from(waveform.querySelectorAll('line'));
+      const lengths = bars.map((bar) => bar.y2.baseVal.value - bar.y1.baseVal.value);
+      const peaks = [14, 27, 33, 33, 27, 14];
+      const restingScale = (i: number) => 2 / lengths[i];
+      gsap.set(bars, { transformOrigin: '50% 50%', scaleY: restingScale });
+
+      const speech = gsap.timeline({
+        paused: true,
+        repeat: -1,
+        repeatDelay: 0.55,
+        repeatRefresh: true,
+        defaults: { stagger: 0.014, ease: 'sine.inOut' },
+      });
+
+      let start = 0;
+      for (const [emphasis, duration] of syllables) {
+        const rise = Math.min(0.12, duration * 0.42);
+        speech.to(bars, {
+          duration: rise,
+          scaleY: (i) => (2 + (peaks[i] - 2) * emphasis * gsap.utils.random(0.45, 1)) / lengths[i],
+        }, start);
+        speech.to(bars, {
+          duration: Math.min(0.2, duration - rise),
+          scaleY: restingScale,
+        }, start + rise);
+        start += duration;
+      }
+
+      const observer = new IntersectionObserver(([entry]) => speech.paused(!entry.isIntersecting));
+      observer.observe(waveform);
+      return () => observer.disconnect();
+    });
+  });
+</script>
+
+<style>
+  .meal {
+    container-type: inline-size;
+  }
+
+  /* Keep the illustration proportional to its column, with a legible type minimum. */
+  .panel {
+    font-size: clamp(0.8125rem, 3.42cqi, 1rem);
+    padding: 2.5em 2em;
+    gap: 1.75em;
+    border-radius: 3em;
+  }
+
+  /* Blend the dots into the pink fill beneath the grain. */
+  .panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    background: url("../../assets/meal-dots.svg") 0 0 / var(--meal-dot-tile) var(--meal-dot-tile) repeat;
+    opacity: var(--meal-dot-opacity);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  blockquote {
+    width: min(100%, 15.9em);
+    padding: 0.9em 1.1em;
+    text-indent: 0.6em;
+    font-size: 1.25em;
+    line-height: 1.3;
+  }
+
+  blockquote span {
+    position: absolute;
+    color: var(--color-lilac);
+    text-indent: 0;
+    font-size: 1.6em;
+    font-weight: 600;
+    line-height: 0.8125;
+    margin-inline-start: 0.12em;
+  }
+
+  blockquote span:first-child {
+    margin-inline-start: -0.625em;
+  }
+
+  figcaption {
+    gap: 0.875em;
+    padding: 1.5em;
+    line-height: 1.25;
+  }
+
+  strong { font-size: 1.375em; line-height: calc(28 / 22); }
+  figcaption span { font-size: 1.125em; line-height: calc(23 / 18); }
+  ul { gap: 0.625em; }
+  li { padding: 0.625em 1em; line-height: 1.3125; }
+
+  @container (width < 23rem) {
+    .panel { padding: 1.75em 1.25em; }
+    figcaption { padding: 1.25em; }
+    li { padding-inline: 0.7em; }
+  }
+</style>

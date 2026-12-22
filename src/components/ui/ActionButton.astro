@@ -1,0 +1,107 @@
+---
+import Arrow from '../../assets/action-arrow.svg';
+
+type Props =
+  | { variant: 'nav'; href: string }
+  | { variant: 'hero' | 'waitlist'; disabled: boolean };
+
+const { variant } = Astro.props;
+const Tag = variant === 'nav' ? 'a' : 'button';
+const attributes = Astro.props.variant === 'nav'
+  ? { href: Astro.props.href }
+  : { type: 'button' as const, disabled: Astro.props.disabled };
+
+const surfaces = {
+  nav: 'grain bg-action',
+  hero: 'grain bg-sky',
+  waitlist: 'dark-section',
+};
+---
+<Tag
+  {...attributes}
+  class:list={[
+    'action relative isolate inline-grid place-items-center rounded-full font-bold',
+    variant,
+    variant === 'nav' ? 'min-h-nav px-3 sm:px-5.5' : 'min-h-control px-7 font-caption text-control disabled:cursor-not-allowed',
+    variant === 'waitlist' ? 'text-mist' : 'text-ink',
+  ]}
+>
+  <span aria-hidden="true" class:list={['surface absolute inset-0 rounded-full', surfaces[variant]]}></span>
+  <span class="label relative whitespace-nowrap">
+    <slot /><Arrow class="arrow" aria-hidden="true" />
+  </span>
+</Tag>
+
+<style>
+  .action {
+    --slide: cubic-bezier(0.32, 0.72, 0, 1);
+    --bounce: cubic-bezier(0.34, 2.27, 0.64, 1);
+    --expand: 0em;
+    --offset: var(--expand);
+    --scale-x: 1.065;
+  }
+
+  /* Stacked buttons already fill their column. Keep the bounce inside the gutters. */
+  @media (width < 32rem) {
+    .action:not(.nav) { --scale-x: 1.045; }
+  }
+
+  /* Expand away from the adjacent email field without shifting the form grid. */
+  @media (min-width: 32rem) {
+    .action:not(.nav) { --expand: 0.42em; }
+  }
+
+  .nav { --expand: 0.35em; }
+  @media (min-width: 40rem) {
+    .nav { --expand: 0.72em; --offset: 0em; }
+  }
+
+  .action:focus-visible { outline: none; }
+  .action:focus-visible .surface {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+  .nav:focus-visible .surface { outline-color: white; }
+
+  .arrow {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    height: 0.75em;
+    width: 0;
+    opacity: 0;
+    translate: -0.35em -50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .surface {
+      transition: inset-inline 350ms var(--slide), translate 350ms var(--slide),
+        scale 400ms var(--bounce), transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .label { transition: translate 350ms var(--slide); }
+    .arrow {
+      transition: width 350ms var(--slide), translate 350ms var(--slide), opacity 200ms ease-out;
+    }
+
+    .action:is(:hover, :focus-visible) {
+      .surface {
+        inset-inline: calc(-1 * var(--expand));
+        translate: var(--offset);
+        scale: var(--scale-x) 1.095;
+        transition-duration: 350ms, 350ms, 425ms, 150ms;
+        transition-delay: 0ms, 0ms, 50ms, 0ms;
+      }
+      .label { translate: calc(var(--offset) - 0.72em); }
+      .arrow {
+        width: 1.1em;
+        translate: calc(0.525em + 2px) -50%;
+        opacity: 1;
+        transition-duration: 350ms, 350ms, 250ms;
+        transition-delay: 0ms, 0ms, 80ms;
+      }
+    }
+
+    .action:active:not(:disabled) .surface { transform: scale(0.955, 0.925); }
+  }
+</style>

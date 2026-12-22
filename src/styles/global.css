@@ -1,0 +1,200 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/dm-sans";
+
+@font-face {
+  font-family: Lokeya;
+  src: url("../assets/fonts/lokeya.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lokeya Alternate";
+  src: url("../assets/fonts/lokeya-alternate.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* The section titles use only the looped l. The hero also uses the swash s and y. */
+@font-face {
+  font-family: "Lokeya Loop";
+  src: url("../assets/fonts/lokeya-alternate.woff2") format("woff2");
+  unicode-range: U+006C;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lokeya Swash";
+  src: url("../assets/fonts/lokeya-alternate.woff2") format("woff2");
+  unicode-range: U+006C, U+0073, U+0079;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Outfit Variable", sans-serif;
+  --font-caption: "DM Sans Variable", sans-serif;
+  --font-display: Lokeya, var(--font-sans);
+  --font-title: "Lokeya Loop", var(--font-display);
+  --font-hero: "Lokeya Swash", var(--font-display);
+  --font-watermark: "Lokeya Alternate", var(--font-display);
+
+  --color-ink: #1c1a22;
+  --color-muted: #4e4a57;
+  --color-caption: #504f56;
+  --color-placeholder: #76757b;
+  --color-waveform: #383444;
+  --color-navy: #36365c;
+  --color-watermark: #42426c;
+  --color-paper: #fcf8fc;
+  --color-mist: #f3f2ff;
+  --color-footer: #e6e6f4;
+  --color-blush: #ffc2f0;
+  --color-petal: #ffc2ee;
+  --color-pink: #ffbfef;
+  --color-sky: #c0f4ff;
+  --color-action: #b0f1ff;
+  --color-peach: #ffe2bc;
+  --color-lime: #dcf8b0;
+  --color-oat: #d7faa0;
+  --color-activity: #d4f79c;
+  --color-lilac: #c2c7ff;
+
+  --grain-size: 270px;
+  --grain-opacity: 0.2;
+  /* The meal card repeats Figma's 90px tile at 110%. */
+  --meal-dot-tile: 99px;
+  --meal-dot-opacity: 0.05;
+
+  --text-hero: clamp(2rem, 10.3vw, 4rem);
+  --text-hero--line-height: calc(66.5 / 64);
+  --text-hero--letter-spacing: -0.02em;
+  --text-section: clamp(2rem, 5.5vw, 2.75rem);
+  --text-section--line-height: 1.1;
+  --text-section--letter-spacing: -0.01em;
+  --text-invite: clamp(2rem, 6vw, 3rem);
+  --text-invite--line-height: 1.08;
+  --text-invite--letter-spacing: -0.01em;
+  --text-brand: 1.625rem;
+  --text-brand--line-height: 1.28;
+  --text-card: 1.75rem;
+  --text-card--line-height: calc(36 / 28);
+  --text-label: 1.5rem;
+  --text-label--line-height: calc(31 / 24);
+  --text-meal: 1.375rem;
+  --text-meal--line-height: 1.27;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.55;
+  --leading-tagline: 1.55;
+  --leading-description: calc(29.45 / 20);
+  --text-body: 1.125rem;
+  --text-body--line-height: calc(22 / 18);
+  --text-control: 1rem;
+  --text-control--line-height: 1.375;
+  --text-note: 0.9375rem;
+  --text-note--line-height: calc(20 / 15);
+
+  --radius-panel: 3rem;
+  --radius-invite: 2.25rem;
+  --radius-card: 2rem;
+  --radius-bubble: 1.75rem;
+  --spacing-gutter: clamp(1.25rem, 5vw, 4rem);
+  --spacing-section: clamp(3.5rem, 8vw, 6rem);
+  --spacing-card: clamp(1.5rem, 2.5vw, 2rem);
+  --spacing-control: 3.375rem;
+  --spacing-hero: 42rem;
+  --spacing-health-copy: 11rem;
+  --spacing-invitation: 20.25rem;
+  --spacing-footer: 16.25rem;
+  --spacing-title: 3.0625rem;
+  --spacing-nav: 2.9375rem;
+  --spacing-wave: 0.875rem;
+  --container-content: 67rem;
+  --container-meal: 29.25rem;
+  --container-intro: 34.25rem;
+  --container-description: 27.6875rem;
+  --container-health: 30rem;
+  --container-metrics: 31.25rem;
+  --container-tagline: 22.4375rem;
+  --breakpoint-wide: 74.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  section[id] {
+    scroll-margin-block-start: 1rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .grain,
+  .dark-section {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .grain::before,
+  .dark-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: url("../assets/grain-light.svg") 0 0 / var(--grain-size) var(--grain-size) repeat;
+    opacity: var(--grain-opacity);
+    pointer-events: none;
+  }
+
+  .dark-section::before {
+    background-image: url("../assets/grain-dark.svg");
+  }
+}
+
+@utility dark-section {
+  @apply bg-navy text-mist;
+}
+
+/* Figma's 1280px wave tiles repeat at their intrinsic size on wider screens. */
+@utility wave-bottom {
+  &::after {
+    content: "";
+    display: block;
+    height: var(--spacing-wave);
+    background: url("../assets/wave-bottom.svg") repeat-x;
+  }
+}
+
+/* Overlap the adjacent surface to prevent a hairline at fractional zoom. */
+@utility wave-join {
+  border-bottom: 1px solid var(--color-navy);
+  margin-bottom: -1px;
+}
+
+@utility wave-top {
+  &::before {
+    content: "";
+    display: block;
+    height: var(--spacing-wave);
+    background: url("../assets/wave-top.svg") repeat-x;
+  }
+}
+
+@utility nav-link {
+  @apply inline-flex min-h-10 items-center hover:underline underline-offset-4;
+}

@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/sections/Header.astro';
+import Hero from '../components/sections/Hero.astro';
+import FeatureBand from '../components/sections/FeatureBand.astro';
+import Features from '../components/sections/Features.astro';
+import Health from '../components/sections/Health.astro';
+import Waitlist from '../components/sections/Waitlist.astro';
+import Footer from '../components/sections/Footer.astro';
+---
+<Layout
+  title="Loggi - Log meals by text, voice or photo"
+  description="Say what you ate and Loggi logs it. See meals alongside your daily activity and weight with Apple Health."
+>
+  <Header />
+  <main id="main">
+    <Hero />
+    <FeatureBand />
+    <Features />
+    <Health />
+    <Waitlist />
+  </main>
+  <Footer />
+</Layout>

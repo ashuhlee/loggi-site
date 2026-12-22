@@ -1,0 +1,74 @@
+---
+import Brand from '../ui/Brand.astro';
+import Container from '../ui/Container.astro';
+
+const links: { label: string; href: string }[] = [
+  { label: 'Features', href: '#features' },
+  { label: 'Apple Health', href: '#apple-health' },
+  { label: 'Join the waitlist', href: '#waitlist' },
+];
+---
+<!-- Keep the moving footer inside its normal space in the document. -->
+<div class="overflow-clip">
+  <footer class="dark-section relative isolate min-h-footer overflow-clip rounded-t-panel px-gutter py-12 sm:py-16">
+    <Container class="relative flex flex-col items-start justify-between gap-6 sm:flex-row">
+      <span aria-hidden="true" class="watermark absolute -z-10 font-watermark text-watermark opacity-68">loggi</span>
+      <div class="flex flex-col items-start gap-3.5">
+        <Brand />
+        <p class="max-w-tagline leading-tagline font-medium text-footer">Meal logging that sounds like you, alongside your activity and weight.</p>
+        <small class="text-sm leading-4.5 font-bold text-footer">© 2026 Loggi</small>
+      </div>
+      <nav aria-label="Footer" class="flex flex-wrap gap-x-5 font-medium sm:flex-col sm:items-start">
+        {links.map(({ label, href }) => <a class="nav-link" href={href}>{label}</a>)}
+      </nav>
+    </Container>
+  </footer>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const footer = document.querySelector('footer');
+  if (footer) {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const travel = 140;
+      const offset = () => {
+        const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+        return travel * gsap.utils.clamp(0, 1, remaining / footer.offsetHeight);
+      };
+
+      let target = offset();
+      gsap.set(footer, { y: target });
+      const move = gsap.quickTo(footer, 'y', { duration: 0.75, ease: 'expo.out' });
+      const update = () => {
+        const next = offset();
+        if (next === target) return;
+        target = next;
+        move(target);
+      };
+
+      const resize = new ResizeObserver(update);
+      resize.observe(document.body);
+      window.addEventListener('resize', update);
+      window.addEventListener('scroll', update, { passive: true });
+      return () => {
+        resize.disconnect();
+        window.removeEventListener('resize', update);
+        window.removeEventListener('scroll', update);
+      };
+    });
+  }
+</script>
+
+<style>
+  .watermark {
+    font-size: min(24vw, 18.75rem);
+    letter-spacing: -0.04em;
+    top: 1.5625rem;
+    left: 32%;
+    line-height: 0.907;
+    transform: translateX(-50%);
+    user-select: none;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+import ActionButton from '../ui/ActionButton.astro';
+import Brand from '../ui/Brand.astro';
+import Container from '../ui/Container.astro';
+---
+<header>
+  <div class="dark-section wave-join px-gutter py-3.75 sm:py-4.5">
+    <Container class="flex flex-wrap items-center justify-between gap-3">
+      <Brand />
+      <nav aria-label="Primary" class="flex items-center gap-3 text-sm font-medium sm:gap-7 sm:text-base">
+        <a href="#features" class="nav-link">Features</a>
+        <ActionButton variant="nav" href="#waitlist">Join the waitlist</ActionButton>
+      </nav>
+    </Container>
+  </div>
+</header>
+
+<style>
+  header::after {
+    content: "";
+    display: block;
+    height: var(--spacing-wave);
+    background: url("../../assets/header-wave.svg") repeat-x;
+  }
+</style>

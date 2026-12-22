@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M90 0H0V90H90V0Z" fill="white"/>
+<path id="Vector_2" d="M45 61C53.8366 61 61 53.8366 61 45C61 36.1634 53.8366 29 45 29C36.1634 29 29 36.1634 29 45C29 53.8366 36.1634 61 45 61Z" fill="black"/>
+<g id="Group">
+<path id="Vector_3" d="M0 106C8.83656 106 16 98.8366 16 90C16 81.1634 8.83656 74 0 74C-8.83656 74 -16 81.1634 -16 90C-16 98.8366 -8.83656 106 0 106Z" fill="black"/>
+<path id="Vector_4" d="M90 106C98.8366 106 106 98.8366 106 90C106 81.1634 98.8366 74 90 74C81.1634 74 74 81.1634 74 90C74 98.8366 81.1634 106 90 106Z" fill="black"/>
+<path id="Vector_5" d="M90 16C98.8366 16 106 8.83656 106 0C106 -8.83656 98.8366 -16 90 -16C81.1634 -16 74 -8.83656 74 0C74 8.83656 81.1634 16 90 16Z" fill="black"/>
+<path id="Vector_6" d="M0 16C8.83656 16 16 8.83656 16 0C16 -8.83656 8.83656 -16 0 -16C-8.83656 -16 -16 -8.83656 -16 0C-16 8.83656 -8.83656 16 0 16Z" fill="black"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="90" height="90" fill="white"/>
+</clipPath>
+</defs>
+</svg>

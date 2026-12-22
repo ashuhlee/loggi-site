@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import Container from '../ui/Container.astro';
+import message from '../../assets/message.svg';
+import microphone from '../../assets/microphone.svg';
+import camera from '../../assets/camera.svg';
+import messageBadge from '../../assets/message-badge.svg';
+import microphoneBadge from '../../assets/microphone-badge.svg';
+import cameraBadge from '../../assets/camera-badge.svg';
+import flowerCenter from '../../assets/flower-center.svg';
+import flowerDot from '../../assets/flower-dot.svg';
+
+interface Feature {
+  title: string;
+  description: string;
+  color: string;
+  icon: typeof message;
+  badge: typeof messageBadge;
+}
+
+const features: Feature[] = [
+  {
+    title: 'Type it',
+    description: "Jot down your meal like you're texting a friend. Loggi figures out the rest.",
+    color: 'bg-peach',
+    icon: message,
+    badge: messageBadge,
+  },
+  {
+    title: 'Say it',
+    description: 'Busy hands? Just say what you ate and Loggi adds it to your log.',
+    color: 'bg-lime',
+    icon: microphone,
+    badge: microphoneBadge,
+  },
+  {
+    title: 'Snap it',
+    description: "Upload a photo of your plate and get an estimate of what's on it.",
+    color: 'bg-sky',
+    icon: camera,
+    badge: cameraBadge,
+  },
+];
+---
+<section id="features" aria-labelledby="features-heading" class="px-gutter pb-section">
+  <Container>
+    <div class="mb-8 flex items-center justify-between gap-4 sm:mb-10 lg:min-h-title">
+      <h2 id="features-heading" class="font-title text-section">Three ways to log a meal</h2>
+      <div aria-hidden="true" class="flower relative mr-3 grid size-11 shrink-0 place-items-center">
+        <Image src={flowerDot} alt="" class="absolute -top-4.5 -left-9" />
+        <Image src={flowerCenter} alt="" class="relative" />
+      </div>
+    </div>
+    <div class="grid gap-6 md:grid-cols-3">
+      {features.map(({ title, description, color, icon, badge }) => (
+        <article class:list={['grain rounded-card p-card', color]}>
+          <div aria-hidden="true" class="relative mb-6.5 grid size-19 place-items-center">
+            <Image src={badge} alt="" class="absolute inset-0" />
+            <Image src={icon} alt="" class="relative" />
+          </div>
+          <h3 class="mb-3.5 font-display text-card">{title}</h3>
+          <p class="text-body text-pretty">{description}</p>
+        </article>
+      ))}
+    </div>
+  </Container>
+</section>
+
+<style>
+  section { padding-top: calc(var(--spacing-section) - 1.5rem); }
+
+  h2 { letter-spacing: var(--text-hero--letter-spacing); }
+
+  .flower::before,
+  .flower::after {
+    content: "";
+    position: absolute;
+    width: 60%;
+    height: 120%;
+    border-radius: 999px;
+    background: var(--color-petal);
+    transform: rotate(45deg);
+  }
+
+  .flower::after { transform: rotate(-45deg); z-index: -1; }
+  .flower { isolation: isolate; }
+</style>

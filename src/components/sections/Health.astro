@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import Container from '../ui/Container.astro';
+import star from '../../assets/health-star.svg';
+import dot from '../../assets/health-dot.svg';
+
+const metrics: { title: string; shape: string }[] = [
+  { title: 'Meals', shape: 'rounded-full bg-petal' },
+  { title: 'Activity', shape: 'activity bg-activity' },
+  { title: 'Weight', shape: 'weight bg-sky' },
+];
+---
+<section id="apple-health" aria-labelledby="health-heading" class="wave-bottom">
+  <div class="dark-section wave-join px-gutter py-section">
+    <Container class="flex flex-col items-center justify-between gap-12 lg:flex-row">
+      <div class="w-full max-w-health lg:min-h-health-copy">
+        <h2 id="health-heading" class="font-title text-section">Food is only part of the&nbsp;picture</h2>
+        <p class="mt-5 text-lead leading-description font-medium">
+          Loggi syncs your activity and weight with Apple Health, so what you eat sits next to how you move.
+        </p>
+      </div>
+      <div class="metrics relative w-full max-w-metrics wide:-mr-1.5">
+        <Image src={star} alt="" class="absolute -top-6 -left-4 sm:-left-6" />
+        <ul class="grid grid-cols-3 gap-2 text-ink sm:gap-4">
+          {metrics.map(({ title, shape }) => (
+            <li class:list={['grain grid aspect-square place-items-center font-display text-label', shape]}>
+              {title}
+            </li>
+          ))}
+        </ul>
+        <Image src={dot} alt="" class="absolute -right-2 -bottom-8 wide:-right-12.75 wide:-bottom-13" />
+      </div>
+    </Container>
+  </div>
+</section>
+
+<style>
+  .metrics { container-type: inline-size; }
+
+  li { font-size: clamp(0.875rem, 4.8cqi, var(--text-label)); }
+  .activity { border-radius: 28.2%; }
+  .weight { border-radius: 50% 50% 15.38% 15.38%; }
+</style>

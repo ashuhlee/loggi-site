@@ -1,0 +1,51 @@
+---
+import Container from '../ui/Container.astro';
+import MealCard from '../ui/MealCard.astro';
+import Signup from '../ui/Signup.astro';
+---
+<section aria-labelledby="hero-title" class="hero px-gutter">
+  <Container class="hero-layout grid items-center gap-12">
+    <div class="mx-auto flex w-full max-w-intro flex-col gap-6">
+      <h1 id="hero-title" class="font-hero text-hero">
+        Say what y<span>o</span>u ate.<br />l<span>o</span>ggi l<span>o</span>gs it.
+      </h1>
+      <p class="max-w-description text-lead font-medium text-muted">
+        Log meals by text, voice or photo, and see them next to your daily activity and weight.
+      </p>
+      <Signup placement="hero" />
+      <p class="font-caption text-note text-muted">We'll email you when the beta opens.</p>
+    </div>
+    <MealCard />
+  </Container>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--spacing-section);
+  }
+
+  .hero-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  h1 span { letter-spacing: -0.04em; }
+
+  @media (min-width: 60rem) {
+    .hero {
+      display: grid;
+      align-items: center;
+      min-height: var(--spacing-hero);
+      padding-block: 4rem 5rem;
+    }
+
+    .hero-layout {
+      width: 100%;
+      grid-template-columns: minmax(0, 548fr) minmax(0, 468fr);
+      column-gap: clamp(2rem, 4.375vw, 3.5rem);
+    }
+
+    h1 {
+      font-size: min(5vw, var(--text-hero));
+    }
+  }
+</style>

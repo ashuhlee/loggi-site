@@ -1,0 +1,50 @@
+---
+import ActionButton from './ActionButton.astro';
+
+interface Props {
+  placement: 'hero' | 'waitlist';
+}
+
+const { placement } = Astro.props;
+const hero = placement === 'hero';
+const id = placement + '-email';
+const label = hero ? 'Get early access' : 'Join the waitlist';
+---
+<!-- UI preview only. Keep this group outside a form until signups are enabled. -->
+<fieldset class:list={['signup grid w-full min-w-0 gap-3', placement]}>
+  <legend class="sr-only">{label} (signups are currently unavailable)</legend>
+  <label for={id} class="sr-only">Email address</label>
+  <input
+    id={id}
+    type="email"
+    autocomplete="email"
+    placeholder="you@email.com"
+    class:list={[
+      'min-h-control w-full min-w-0 rounded-full bg-white px-5.5 text-control text-ink placeholder:text-placeholder',
+      !hero && 'font-caption',
+    ]}
+  />
+  <ActionButton variant={placement} disabled>{label}</ActionButton>
+</fieldset>
+
+<style>
+  .signup {
+    --field-width: 19.875rem;
+    max-width: calc(var(--field-width) + 13rem);
+  }
+
+  .signup.hero {
+    --field-width: 18.75rem;
+  }
+
+  @media (min-width: 32rem) {
+    .signup {
+      grid-template-columns: minmax(0, var(--field-width)) auto;
+      justify-content: center;
+    }
+
+    .hero {
+      justify-content: start;
+    }
+  }
+</style>
