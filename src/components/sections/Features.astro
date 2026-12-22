@@ -53,7 +53,7 @@ const features: Feature[] = [
     </div>
     <div class="grid gap-6 md:grid-cols-3">
       {features.map(({ title, description, color, icon, badge }) => (
-        <article class:list={['grain rounded-card p-card', color]}>
+        <article class:list={['grain rounded-card p-card odd:rotate-1 even:-rotate-1', color]}>
           <div aria-hidden="true" class="relative mb-6.5 grid size-19 place-items-center">
             <Image src={badge} alt="" class="absolute inset-0" />
             <Image src={icon} alt="" class="relative" />

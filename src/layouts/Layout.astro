@@ -3,7 +3,7 @@ import '../styles/global.css';
 import displayFont from '../assets/fonts/lokeya.woff2?url';
 import alternateFont from '../assets/fonts/lokeya-alternate.woff2?url';
 import bodyFont from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
-import toast from '../assets/toast.svg?url';
+import favicon from '../assets/favicon.png?url';
 
 interface Props {
   title: string;
@@ -21,7 +21,7 @@ const { title, description } = Astro.props;
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={toast} />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
     {[displayFont, alternateFont, bodyFont].map((href) => (
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />
     ))}
@@ -36,7 +36,6 @@ const { title, description } = Astro.props;
       import { gsap } from 'gsap';
       import Lenis from 'lenis';
 
-      // Keep native touch scrolling and fall back to CSS for anchor navigation.
       gsap.matchMedia().add('(any-pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
         const scroll = new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 });
         return () => scroll.destroy();

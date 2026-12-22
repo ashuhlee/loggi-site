@@ -13,7 +13,7 @@ const foods: { name: string; color: string }[] = [
 ---
 <figure aria-label="Example voice log" class="meal mx-auto w-full max-w-meal">
   <div class="panel grain relative flex flex-col bg-blush text-ink">
-    <Image src={star} alt="" loading="eager" class="absolute -top-7 -left-5 sm:-left-8.75" />
+    <Image src={star} alt="" loading="eager" class="absolute -top-7 -left-5 sm:-left-12" />
     <blockquote class="relative self-end rounded-bubble rounded-br-md bg-white font-medium">
       <span aria-hidden="true">“</span>Two eggs on toast and an oat latte with whipped cream<span aria-hidden="true">”</span>
       <Image src={dot} alt="" loading="eager" class="absolute top-full right-0 mt-3" />
@@ -86,7 +86,6 @@ const foods: { name: string; color: string }[] = [
     container-type: inline-size;
   }
 
-  /* Keep the illustration proportional to its column, with a legible type minimum. */
   .panel {
     font-size: clamp(0.8125rem, 3.42cqi, 1rem);
     padding: 2.5em 2em;
@@ -94,7 +93,6 @@ const foods: { name: string; color: string }[] = [
     border-radius: 3em;
   }
 
-  /* Blend the dots into the pink fill beneath the grain. */
   .panel::after {
     content: "";
     position: absolute;

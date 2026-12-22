@@ -60,8 +60,7 @@
   --color-lilac: #c2c7ff;
 
   --grain-size: 270px;
-  --grain-opacity: 0.2;
-  /* The meal card repeats Figma's 90px tile at 110%. */
+  --grain-opacity: 0.18;
   --meal-dot-tile: 99px;
   --meal-dot-opacity: 0.05;
 
