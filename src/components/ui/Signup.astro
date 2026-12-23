@@ -10,7 +10,7 @@ const hero = placement === 'hero';
 const id = placement + '-email';
 const label = hero ? 'Get early access' : 'Join the waitlist';
 ---
-<!-- The button stays disabled until the settings are present and Turnstile has loaded. -->
+<!-- The button stays disabled until the script finds the settings. Turnstile loads on first use. -->
 <form method="post" aria-label={label} data-signup class:list={['signup relative grid w-full min-w-0 gap-3', placement]}>
   <label for={id} class="sr-only">Email address</label>
   <input
@@ -52,22 +52,75 @@ const label = hero ? 'Get early access' : 'Join the waitlist';
     status.classList.toggle('sr-only', !visible);
   };
 
-  const setUp = (form: HTMLFormElement, turnstile: Turnstile) => {
+  let loading: Promise<Turnstile> | undefined;
+
+  // Cloudflare's script is only fetched once someone starts to sign up.
+  const loadTurnstile = () =>
+    (loading ??= new Promise<Turnstile>((resolve, reject) => {
+      const script = document.createElement('script');
+      const fail = () => {
+        loading = undefined;
+        script.remove();
+        reject(new Error('Turnstile did not load'));
+      };
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onload = () => {
+        const { turnstile } = window as Window & { turnstile?: Turnstile };
+        if (turnstile) resolve(turnstile);
+        else fail();
+      };
+      script.onerror = fail;
+      document.head.append(script);
+    }));
+
+  const setUp = (form: HTMLFormElement) => {
     const input = form.querySelector('input');
     const button = form.querySelector('button');
     const box = form.querySelector<HTMLElement>('[data-turnstile]');
     if (!input || !button || !box) return;
 
-    const widget = turnstile.render(box, {
-      sitekey,
-      size: 'flexible',
-      appearance: 'interaction-only',
-      // Give the check its own row only when it has something to show.
-      'before-interactive-callback': () => box.classList.remove('absolute'),
-      'error-callback': () => report(form, "The spam check didn't work. Please refresh and try again.", true),
-    });
+    let check: Promise<{ turnstile: Turnstile; widget: string }> | undefined;
+    let checkFailed = false;
+
+    const startCheck = () =>
+      (check ??= loadTurnstile().then(
+        (turnstile) => {
+          const widget = turnstile.render(box, {
+            sitekey,
+            size: 'flexible',
+            appearance: 'interaction-only',
+            // Give the check its own row only when it has something to show.
+            'before-interactive-callback': () => box.classList.remove('absolute'),
+            'error-callback': () => {
+              checkFailed = true;
+              report(form, "The spam check didn't work. Please refresh and try again.", true);
+            },
+          });
+          return { turnstile, widget };
+        },
+        (error) => {
+          check = undefined;
+          throw error;
+        },
+      ));
+
+    // The token can arrive after the visitor presses the button, so wait up to a minute.
+    const waitForToken = async (turnstile: Turnstile, widget: string) => {
+      for (let attempt = 0; attempt < 600 && !checkFailed; attempt++) {
+        const token = turnstile.getResponse(widget);
+        if (token) return token;
+        if (attempt === 8) report(form, "Checking that you're human…", true);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    };
 
     button.disabled = false;
+
+    form.addEventListener('focusin', () => {
+      startCheck().catch(() => {
+        report(form, "The spam check didn't load. Please try again.", true);
+      });
+    });
 
     input.addEventListener('input', () => {
       if (button.dataset.state !== 'success') return;
@@ -80,20 +133,21 @@ const label = hero ? 'Get early access' : 'Join the waitlist';
       event.preventDefault();
       if (button.disabled) return;
 
-      const token = turnstile.getResponse(widget);
-      if (!token) {
-        report(form, "Still checking that you're human. Try again in a moment.", true);
-        return;
-      }
-
+      const email = input.value;
       button.disabled = true;
+      checkFailed = false;
       report(form, '');
+      let started: Awaited<ReturnType<typeof startCheck>> | undefined;
 
       try {
+        started = await startCheck();
+        const token = await waitForToken(started.turnstile, started.widget);
+        if (!token) throw new Error('No Turnstile token');
+
         const response = await fetch(`${url}/functions/v1/join-waitlist`, {
           method: 'POST',
           headers: { apikey: key, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: input.value, token }),
+          body: JSON.stringify({ email, token }),
         });
         if (!response.ok) throw new Error(`Signup failed with status ${response.status}`);
         button.dataset.state = 'success';
@@ -103,23 +157,12 @@ const label = hero ? 'Get early access' : 'Join the waitlist';
         report(form, "That didn't go through. Please try again.", true);
       } finally {
         // A token only works once.
-        turnstile.reset(widget);
+        started?.turnstile.reset(started.widget);
       }
     });
   };
 
-  if (url && key && sitekey && forms.length) {
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.onload = () => {
-      const { turnstile } = window as Window & { turnstile?: Turnstile };
-      if (turnstile) forms.forEach((form) => setUp(form, turnstile));
-    };
-    script.onerror = () => {
-      forms.forEach((form) => report(form, "The spam check didn't load. Please refresh and try again.", true));
-    };
-    document.head.append(script);
-  }
+  if (url && key && sitekey) forms.forEach(setUp);
 </script>
 
 <style>

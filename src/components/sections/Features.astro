@@ -4,9 +4,6 @@ import Container from '../ui/Container.astro';
 import message from '../../assets/message.svg';
 import microphone from '../../assets/microphone.svg';
 import camera from '../../assets/camera.svg';
-import messageBadge from '../../assets/message-badge.svg';
-import microphoneBadge from '../../assets/microphone-badge.svg';
-import cameraBadge from '../../assets/camera-badge.svg';
 import flowerCenter from '../../assets/flower-center.svg';
 import flowerDot from '../../assets/flower-dot.svg';
 
@@ -15,7 +12,6 @@ interface Feature {
   description: string;
   color: string;
   icon: typeof message;
-  badge: typeof messageBadge;
 }
 
 const features: Feature[] = [
@@ -24,41 +20,39 @@ const features: Feature[] = [
     description: "Jot down your meal like you're texting a friend. Loggi figures out the rest.",
     color: 'bg-peach',
     icon: message,
-    badge: messageBadge,
   },
   {
     title: 'Say it',
     description: 'Busy hands? Just say what you ate and Loggi adds it to your log.',
     color: 'bg-lime',
     icon: microphone,
-    badge: microphoneBadge,
   },
   {
     title: 'Snap it',
     description: "Upload a photo of your plate and get an estimate of what's on it.",
     color: 'bg-sky',
     icon: camera,
-    badge: cameraBadge,
   },
 ];
 ---
 <section id="features" aria-labelledby="features-heading" class="px-gutter pb-section">
   <Container>
     <div class="mb-8 flex items-center justify-between gap-4 sm:mb-10 lg:min-h-title">
-      <h2 id="features-heading" class="font-title text-section">Three ways to log a meal</h2>
+      <h2 id="features-heading" class="font-title text-section text-heading">Three ways to log a meal</h2>
       <div aria-hidden="true" class="flower relative mr-3 grid size-11 shrink-0 place-items-center">
         <Image src={flowerDot} alt="" class="absolute -top-4.5 -left-9" />
         <Image src={flowerCenter} alt="" class="relative" />
       </div>
     </div>
     <div class="grid gap-6 md:grid-cols-3">
-      {features.map(({ title, description, color, icon, badge }) => (
+      {features.map(({ title, description, color, icon }) => (
         <article class:list={['grain rounded-card p-card odd:rotate-1 even:-rotate-1', color]}>
           <div aria-hidden="true" class="relative mb-6.5 grid size-19 place-items-center">
-            <Image src={badge} alt="" class="absolute inset-0" />
+            <!-- The badge art is only a mask here, so the page colour and grain show in its shape. -->
+            <span class="badge grain absolute inset-0 bg-paper"></span>
             <Image src={icon} alt="" class="relative" />
           </div>
-          <h3 class="mb-3.5 font-display text-card">{title}</h3>
+          <h3 class="mb-3.5 font-display text-card text-heading">{title}</h3>
           <p class="text-body text-pretty">{description}</p>
         </article>
       ))}
@@ -70,6 +64,8 @@ const features: Feature[] = [
   section { padding-top: calc(var(--spacing-section) - 1.5rem); }
 
   h2 { letter-spacing: var(--text-hero--letter-spacing); }
+
+  .badge { mask: url("../../assets/badge.svg") 0 0 / 100% 100%; }
 
   .flower::before,
   .flower::after {

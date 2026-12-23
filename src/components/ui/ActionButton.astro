@@ -34,9 +34,6 @@ const surfaces = {
 
 <script>
   import { gsap } from 'gsap';
-  import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
-
-  gsap.registerPlugin(MorphSVGPlugin);
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -45,15 +42,27 @@ const surfaces = {
     const [shaft, head] = arrow?.querySelectorAll('path') ?? [];
     if (!arrow || !shaft || !head) return;
 
-    const morph = gsap
-      .timeline({ paused: true, delay: 0.15, defaults: { duration: 0.2, ease: 'power2.inOut' } })
-      .to(head, { morphSVG: 'M39 5L17 27L6 16' }, 0)
-      .to(shaft, { morphSVG: 'M39 5L17 27' }, 0);
+    // The plugin is only downloaded after a signup, so it costs nothing on page load.
+    const createMorph = async () => {
+      const { MorphSVGPlugin } = await import('gsap/MorphSVGPlugin');
+      gsap.registerPlugin(MorphSVGPlugin);
+      // Wrapped in an object because a GSAP timeline has then(), so returning it bare from
+      // an async function would wait for a paused animation to finish.
+      const timeline = gsap
+        .timeline({ paused: true, delay: 0.15, defaults: { duration: 0.2, ease: 'power2.inOut' } })
+        .to(head, { morphSVG: 'M39 5L17 27L6 16' }, 0)
+        .to(shaft, { morphSVG: 'M39 5L17 27' }, 0);
+      return { timeline };
+    };
+    let loading: ReturnType<typeof createMorph> | undefined;
+    const isDone = () => button.dataset.state === 'success';
 
-    new MutationObserver(() => {
-      const done = button.dataset.state === 'success';
-      if (reducedMotion.matches) morph.progress(done ? 1 : 0).pause();
-      else if (done) morph.restart(true);
+    new MutationObserver(async () => {
+      if (!loading && !isDone()) return;
+      const { timeline: morph } = await (loading ??= createMorph());
+      // Read the state after loading, in case it changed in the meantime.
+      if (reducedMotion.matches) morph.progress(isDone() ? 1 : 0).pause();
+      else if (isDone()) morph.restart(true);
       else morph.reverse();
     }).observe(button, { attributeFilter: ['data-state'] });
   });
