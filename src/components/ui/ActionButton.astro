@@ -1,6 +1,5 @@
 ---
 import Arrow from '../../assets/action-arrow.svg';
-import Check from '../../assets/action-check.svg';
 
 type Props =
   | { variant: 'nav'; href: string }
@@ -30,9 +29,35 @@ const surfaces = {
   <span aria-hidden="true" class:list={['surface absolute inset-0 rounded-full', surfaces[variant]]}></span>
   <span class="label relative whitespace-nowrap">
     <slot /><Arrow class="arrow" aria-hidden="true" />
-    {variant !== 'nav' && <Check class="check" aria-hidden="true" />}
   </span>
 </Tag>
+
+<script>
+  import { gsap } from 'gsap';
+  import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
+
+  gsap.registerPlugin(MorphSVGPlugin);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLButtonElement>('button.action').forEach((button) => {
+    const arrow = button.querySelector('.arrow');
+    const [shaft, head] = arrow?.querySelectorAll('path') ?? [];
+    if (!arrow || !shaft || !head) return;
+
+    const morph = gsap
+      .timeline({ paused: true, delay: 0.15, defaults: { duration: 0.2, ease: 'power2.inOut' } })
+      .to(head, { morphSVG: 'M39 5L17 27L6 16' }, 0)
+      .to(shaft, { morphSVG: 'M39 5L17 27' }, 0);
+
+    new MutationObserver(() => {
+      const done = button.dataset.state === 'success';
+      if (reducedMotion.matches) morph.progress(done ? 1 : 0).pause();
+      else if (done) morph.restart(true);
+      else morph.reverse();
+    }).observe(button, { attributeFilter: ['data-state'] });
+  });
+</script>
 
 <style>
   .action {
@@ -75,22 +100,15 @@ const surfaces = {
     translate: -0.35em -50%;
   }
 
-  /* After a signup the checkmark takes the arrow's place, on every device. */
-  .check {
-    position: absolute;
-    top: 50%;
-    left: 100%;
-    display: none;
-    height: 0.75em;
-    width: 1.1em;
-    translate: calc(0.525em + 2px) -50%;
-  }
-
+  /* After a signup the arrow stays visible on every device while it becomes a checkmark. */
   .action[data-state='success'] {
     cursor: default;
 
-    .arrow { display: none; }
-    .check { display: block; }
+    .arrow {
+      width: 1.1em;
+      translate: calc(0.525em + 2px) -50%;
+      opacity: 1;
+    }
     .label { translate: -0.72em; }
   }
 
