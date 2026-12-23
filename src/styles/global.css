@@ -217,6 +217,9 @@
     transform-origin: right;
   }
 
+  &[href="#features"]::after { background-color: var(--color-lime); }
+  &[href="#apple-health"]::after { background-color: var(--color-pink); }
+
   @media (hover: hover) {
     &:hover::after {
       scale: 1;

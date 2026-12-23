@@ -4,6 +4,7 @@ import check from '../../assets/check.svg';
 import Waveform from '../../assets/waveform.svg';
 import arrow from '../../assets/hero-arrow.svg';
 import dot from '../../assets/quote-dot.svg';
+import { speech } from './voiceLog';
 
 const foods: { name: string; color: string }[] = [
   { name: 'Eggs × 2', color: 'bg-peach' },
@@ -17,10 +18,17 @@ const foods: { name: string; color: string }[] = [
     <div aria-hidden="true" data-pointer class="pointer grain absolute grid place-items-center rounded-full bg-lilac">
       <Image src={arrow} alt="" loading="eager" class="h-auto w-[1.6875em]" />
     </div>
-    <blockquote class="relative self-end rounded-bubble rounded-br-md bg-white font-medium">
-      <span aria-hidden="true">“</span>Two eggs on toast and an oat latte with whipped cream<span aria-hidden="true">”</span>
-      <Image src={dot} alt="" loading="eager" class="absolute top-full right-0 mt-3" />
-    </blockquote>
+    <div class="bubble relative self-end">
+      <Image src={dot} alt="" loading="eager" class="dot absolute top-full right-0 mt-3" />
+      <blockquote class="relative rounded-bubble rounded-br-md bg-white font-medium">
+        <span class="sr-only">{speech.map(({ word }) => word).join(' ')}</span>
+        <span aria-hidden="true">
+          <span class="mark opening">“</span>{speech.map(({ word }, i) => (
+            <span class="word">{i > 0 && ' '}{word}</span>
+          ))}<span class="mark closing">”</span>
+        </span>
+      </blockquote>
+    </div>
     <Waveform data-voice-waveform aria-hidden="true" class="self-center text-waveform" />
     <figcaption class="flex flex-col rounded-bubble bg-white">
       <Image src={check} alt="" loading="eager" />
@@ -39,73 +47,75 @@ const foods: { name: string; color: string }[] = [
 
 <script>
   import { gsap } from 'gsap';
+  import { speech } from './voiceLog';
 
-  const pointer = document.querySelector('[data-pointer]');
-
-  if (pointer) {
+  const card = document.querySelector<HTMLElement>('.meal');
+  if (card) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.set(pointer, { scale: 0.7, opacity: 0 });
-      const pop = gsap.to(pointer, {
-        scale: 1,
-        opacity: 1,
-        duration: 0.5,
-        delay: 0.2,
-        ease: 'back.out(1.4)',
-        paused: true,
-      });
-      const enter = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        pop.play();
-        enter.disconnect();
-      });
-
-      enter.observe(pointer);
-      return () => enter.disconnect();
-    });
-  }
-
-  // Each syllable has a relative emphasis and a duration in seconds.
-  const syllables = [
-    [0.75, 0.24], [1, 0.3], [0.42, 0.16], [0.92, 0.48], // Two eggs on toast
-    [0.45, 0.15], [0.38, 0.17], [0.95, 0.29], [0.85, 0.23], [0.58, 0.4], // and an oat latte
-    [0.5, 0.18], [0.9, 0.24], [0.78, 0.35], // with whipped cream
-  ] as const;
-
-  document.querySelectorAll<SVGSVGElement>('[data-voice-waveform]').forEach((waveform) => {
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      const bars = Array.from(waveform.querySelectorAll('line'));
+      const words = card.querySelectorAll('.word');
+      const bars = Array.from(card.querySelectorAll<SVGLineElement>('[data-voice-waveform] line'));
       const lengths = bars.map((bar) => bar.y2.baseVal.value - bar.y1.baseVal.value);
       const peaks = [14, 27, 33, 33, 27, 14];
-      const restingScale = (i: number) => 2 / lengths[i];
-      gsap.set(bars, { transformOrigin: '50% 50%', scaleY: restingScale });
+      const rest = (i: number) => 2 / lengths[i];
+      const pulse = { ease: 'sine.inOut', stagger: 0.014 };
+      gsap.set(bars, { transformOrigin: '50% 50%', scaleY: rest });
+      gsap.set(words, { opacity: 0 });
 
-      const speech = gsap.timeline({
-        paused: true,
-        repeat: -1,
-        repeatDelay: 0.55,
-        repeatRefresh: true,
-        defaults: { stagger: 0.014, ease: 'sine.inOut' },
+      const intro = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
+      intro
+        .fromTo('[data-pointer]', { scale: 0.7, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.4)' }, 0.2)
+        .fromTo('.dot', { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.36, ease: 'back.out(1.7)' }, 0.2)
+        .fromTo('blockquote', { scale: 0, opacity: 0, transformOrigin: '100% 100%' },
+          { scale: 1, opacity: 1, duration: 0.52, ease: 'back.out(1.25)' }, '>')
+        .from('.opening', { y: -14, opacity: 0, duration: 0.4 });
+
+      // One clock drives the transcription and the meter. The last pulse ends at rest.
+      let beat = intro.duration();
+      intro.fromTo('[data-voice-waveform]', { opacity: 0 }, { opacity: 1, duration: 0.22 }, beat);
+      speech.forEach(({ syllables }, index) => {
+        const start = beat;
+        for (const [emphasis, duration] of syllables) {
+          const rise = Math.min(0.12, duration * 0.42);
+          intro.to(bars, {
+            ...pulse,
+            duration: rise,
+            scaleY: (i) => (2 + (peaks[i] - 2) * emphasis * gsap.utils.random(0.45, 1)) / lengths[i],
+          }, beat);
+          intro.to(bars, {
+            ...pulse,
+            duration: Math.min(0.2, duration - rise),
+            scaleY: rest,
+          }, beat + rise);
+          beat += duration;
+        }
+        const fade = index === words.length - 1 ? intro.duration() - start : 0.2;
+        intro.to(words[index], { opacity: 1, duration: fade, ease: 'sine.out' }, start);
       });
 
-      let start = 0;
-      for (const [emphasis, duration] of syllables) {
-        const rise = Math.min(0.12, duration * 0.42);
-        speech.to(bars, {
-          duration: rise,
-          scaleY: (i) => (2 + (peaks[i] - 2) * emphasis * gsap.utils.random(0.45, 1)) / lengths[i],
-        }, start);
-        speech.to(bars, {
-          duration: Math.min(0.2, duration - rise),
-          scaleY: restingScale,
-        }, start + rise);
-        start += duration;
-      }
+      intro
+        .from('.closing', { y: 14, opacity: 0, duration: 0.4 })
+        .fromTo('figcaption', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 })
+        .from('figcaption img', { scale: 0, transformOrigin: 'center', duration: 0.48, ease: 'back.out(2.15)' })
+        .from('strong, figcaption span', {
+          y: 12, opacity: 0, duration: 0.44, stagger: 0.18,
+        }, '<0.2')
+        .from('li', {
+          x: 20, opacity: 0, duration: 0.6, stagger: 0.14, ease: 'back.out(1.2)',
+        }, '-=0.08')
+        .duration(6.5);
 
-      const observer = new IntersectionObserver(([entry]) => speech.paused(!entry.isIntersecting));
-      observer.observe(waveform);
+      const startAt = 0.35;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < startAt) return;
+        intro.play();
+        observer.disconnect();
+      }, { threshold: startAt });
+      observer.observe(card);
       return () => observer.disconnect();
-    });
-  });
+    }, card);
+  }
 </script>
 
 <style>
@@ -126,9 +136,9 @@ const foods: { name: string; color: string }[] = [
     height: 4em;
   }
 
-  /* Hidden from the first paint, so it does not flash before it pops in. */
+  /* Reserve the final layout from the first paint. Static readers see the whole log. */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .pointer { opacity: 0; }
+    .pointer, .dot, blockquote, [data-voice-waveform], figcaption { opacity: 0; }
   }
 
   /* Peeks out from behind the lower right edge of the card. */
@@ -157,15 +167,18 @@ const foods: { name: string; color: string }[] = [
     pointer-events: none;
   }
 
-  blockquote {
+  .bubble {
     width: min(100%, 15.9em);
+    font-size: 1.25em;
+  }
+
+  blockquote {
     padding: 0.9em 1.1em;
     text-indent: 0.6em;
-    font-size: 1.25em;
     line-height: 1.3;
   }
 
-  blockquote span {
+  .mark {
     position: absolute;
     color: var(--color-lilac);
     text-indent: 0;
@@ -175,7 +188,7 @@ const foods: { name: string; color: string }[] = [
     margin-inline-start: 0.12em;
   }
 
-  blockquote span:first-child {
+  .opening {
     margin-inline-start: -0.625em;
   }
 
