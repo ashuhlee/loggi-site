@@ -11,13 +11,13 @@ import Squiggle from '../../assets/waitlist-squiggle.svg';
 <section id="waitlist" aria-labelledby="waitlist-heading" class="px-gutter py-[calc(var(--spacing-section)+1rem)]">
   <Container class="relative isolate">
     <Image src={bookmark} alt="" data-waitlist-bookmark class="bookmark absolute -bottom-11 -z-10" />
-    <div class="grain flex min-h-invitation flex-col items-center justify-center gap-5.5 rounded-invite bg-pink px-6 py-12 text-center sm:py-18">
+    <div class="grain flex min-h-invitation flex-col items-center justify-center rounded-invite bg-pink px-6 py-12 text-center sm:py-18">
       <h2 id="waitlist-heading" class="relative text-balance font-title text-invite text-heading">
         <Image src={yellowStar} alt="" class="absolute -bottom-4 -left-6 sm:-left-8.5" />
         Your wellness era awaits
         <Image src={whiteStar} alt="" class="absolute -top-8 -right-6 sm:-right-13" />
       </h2>
-      <p class="text-balance text-lead leading-description font-medium">Join the waitlist for an invite when the beta releases in early 2027</p>
+      <p class="mt-3 mb-5.5 text-balance text-lead leading-description font-medium">Join the waitlist for an invite when the beta releases in early 2027</p>
       <Signup placement="waitlist" />
       <svg
         data-waitlist-squiggle
@@ -42,6 +42,32 @@ import Squiggle from '../../assets/waitlist-squiggle.svg';
 
   gsap.registerPlugin(DrawSVGPlugin);
 
+  function playInView(trigger: Element, animation: gsap.core.Tween) {
+    const startAt = 0.8;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= startAt) animation.play();
+      else if (!entry.isIntersecting) animation.pause(0);
+    }, { threshold: [0, startAt] });
+
+    observer.observe(trigger);
+    return () => observer.disconnect();
+  }
+
+  const heading = document.getElementById('waitlist-heading');
+
+  if (heading) {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const pop = gsap.from(heading.querySelectorAll('img'), {
+        scale: 0,
+        duration: 0.48,
+        stagger: 0.26,
+        ease: 'back.out(1.8)',
+        paused: true,
+      });
+      return playInView(heading, pop);
+    });
+  }
+
   const squiggle = document.querySelector<SVGSVGElement>('[data-waitlist-squiggle]');
   const stroke = squiggle?.querySelector('path');
 
@@ -53,14 +79,7 @@ import Squiggle from '../../assets/waitlist-squiggle.svg';
         ease: 'power1.inOut',
         paused: true,
       });
-      const startAt = 0.8;
-      const observer = new IntersectionObserver(([entry]) => {
-        if (entry.intersectionRatio >= startAt) draw.play();
-        else if (!entry.isIntersecting) draw.pause(0);
-      }, { threshold: [0, startAt] });
-
-      observer.observe(squiggle);
-      return () => observer.disconnect();
+      return playInView(squiggle, draw);
     });
   }
 
