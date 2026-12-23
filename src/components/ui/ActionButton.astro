@@ -1,5 +1,6 @@
 ---
 import Arrow from '../../assets/action-arrow.svg';
+import Check from '../../assets/action-check.svg';
 
 type Props =
   | { variant: 'nav'; href: string }
@@ -9,7 +10,7 @@ const { variant } = Astro.props;
 const Tag = variant === 'nav' ? 'a' : 'button';
 const attributes = Astro.props.variant === 'nav'
   ? { href: Astro.props.href }
-  : { type: 'button' as const, disabled: Astro.props.disabled };
+  : { type: 'submit' as const, disabled: Astro.props.disabled };
 
 const surfaces = {
   nav: 'grain bg-action',
@@ -22,13 +23,14 @@ const surfaces = {
   class:list={[
     'action relative isolate inline-grid place-items-center rounded-full font-bold',
     variant,
-    variant === 'nav' ? 'min-h-nav px-3 sm:px-5.5' : 'min-h-control px-7 font-caption text-control disabled:cursor-not-allowed',
+    variant === 'nav' ? 'min-h-nav px-3 sm:px-5.5' : 'min-h-control px-7 font-caption text-control cursor-pointer disabled:cursor-not-allowed',
     variant === 'waitlist' ? 'text-mist' : 'text-ink',
   ]}
 >
   <span aria-hidden="true" class:list={['surface absolute inset-0 rounded-full', surfaces[variant]]}></span>
   <span class="label relative whitespace-nowrap">
     <slot /><Arrow class="arrow" aria-hidden="true" />
+    {variant !== 'nav' && <Check class="check" aria-hidden="true" />}
   </span>
 </Tag>
 
@@ -73,6 +75,25 @@ const surfaces = {
     translate: -0.35em -50%;
   }
 
+  /* After a signup the checkmark takes the arrow's place, on every device. */
+  .check {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    display: none;
+    height: 0.75em;
+    width: 1.1em;
+    translate: calc(0.525em + 2px) -50%;
+  }
+
+  .action[data-state='success'] {
+    cursor: default;
+
+    .arrow { display: none; }
+    .check { display: block; }
+    .label { translate: -0.72em; }
+  }
+
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .surface {
       transition: inset-inline 350ms var(--slide), translate 350ms var(--slide),
@@ -100,6 +121,10 @@ const surfaces = {
         transition-duration: 350ms, 350ms, 250ms;
         transition-delay: 0ms, 0ms, 80ms;
       }
+    }
+
+    .action[data-state='success']:is(:hover, :focus-visible) .label {
+      translate: calc(var(--offset) - 0.72em);
     }
 
     .action:active:not(:disabled) .surface { transform: scale(0.955, 0.925); }

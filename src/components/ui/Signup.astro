@@ -10,13 +10,14 @@ const hero = placement === 'hero';
 const id = placement + '-email';
 const label = hero ? 'Get early access' : 'Join the waitlist';
 ---
-<!-- UI preview only. Keep this group outside a form until signups are enabled. -->
-<fieldset class:list={['signup grid w-full min-w-0 gap-3', placement]}>
-  <legend class="sr-only">{label} (signups are currently unavailable)</legend>
+<!-- The button stays disabled until the settings are present and Turnstile has loaded. -->
+<form method="post" aria-label={label} data-signup class:list={['signup relative grid w-full min-w-0 gap-3', placement]}>
   <label for={id} class="sr-only">Email address</label>
   <input
     id={id}
+    name="email"
     type="email"
+    required
     autocomplete="email"
     placeholder="you@email.com"
     class:list={[
@@ -25,7 +26,101 @@ const label = hero ? 'Get early access' : 'Join the waitlist';
     ]}
   />
   <ActionButton variant={placement} disabled>{label}</ActionButton>
-</fieldset>
+  <!-- Takes no space unless Cloudflare needs the visitor to click something. -->
+  <div data-turnstile class="absolute col-span-full w-full min-w-0 [contain:inline-size]"></div>
+  <p role="status" class="sr-only col-span-full font-caption text-note"></p>
+</form>
+
+<script>
+  interface Turnstile {
+    render(container: HTMLElement, options: Record<string, unknown>): string;
+    getResponse(widget: string): string | undefined;
+    reset(widget: string): void;
+  }
+
+  const url = import.meta.env.PUBLIC_SUPABASE_URL;
+  const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+
+  const forms = [...document.querySelectorAll<HTMLFormElement>('form[data-signup]')];
+
+  // Errors are shown on screen. Success is shown by the checkmark and only read aloud.
+  const report = (form: HTMLFormElement, message: string, visible = false) => {
+    const status = form.querySelector('[role="status"]');
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle('sr-only', !visible);
+  };
+
+  const setUp = (form: HTMLFormElement, turnstile: Turnstile) => {
+    const input = form.querySelector('input');
+    const button = form.querySelector('button');
+    const box = form.querySelector<HTMLElement>('[data-turnstile]');
+    if (!input || !button || !box) return;
+
+    const widget = turnstile.render(box, {
+      sitekey,
+      size: 'flexible',
+      appearance: 'interaction-only',
+      // Give the check its own row only when it has something to show.
+      'before-interactive-callback': () => box.classList.remove('absolute'),
+      'error-callback': () => report(form, "The spam check didn't work. Please refresh and try again.", true),
+    });
+
+    button.disabled = false;
+
+    input.addEventListener('input', () => {
+      if (button.dataset.state !== 'success') return;
+      delete button.dataset.state;
+      button.disabled = false;
+      report(form, '');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      const token = turnstile.getResponse(widget);
+      if (!token) {
+        report(form, "Still checking that you're human. Try again in a moment.", true);
+        return;
+      }
+
+      button.disabled = true;
+      report(form, '');
+
+      try {
+        const response = await fetch(`${url}/functions/v1/join-waitlist`, {
+          method: 'POST',
+          headers: { apikey: key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: input.value, token }),
+        });
+        if (!response.ok) throw new Error(`Signup failed with status ${response.status}`);
+        button.dataset.state = 'success';
+        report(form, "You're on the waitlist.");
+      } catch {
+        button.disabled = false;
+        report(form, "That didn't go through. Please try again.", true);
+      } finally {
+        // A token only works once.
+        turnstile.reset(widget);
+      }
+    });
+  };
+
+  if (url && key && sitekey && forms.length) {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = () => {
+      const { turnstile } = window as Window & { turnstile?: Turnstile };
+      if (turnstile) forms.forEach((form) => setUp(form, turnstile));
+    };
+    script.onerror = () => {
+      forms.forEach((form) => report(form, "The spam check didn't load. Please refresh and try again.", true));
+    };
+    document.head.append(script);
+  }
+</script>
 
 <style>
   .signup {
