@@ -2,12 +2,12 @@
 import Arrow from '../../assets/action-arrow.svg';
 
 type Props =
-  | { variant: 'nav'; href: string }
+  | { variant: 'nav' | 'footer'; href: string }
   | { variant: 'hero' | 'waitlist'; disabled: boolean };
 
 const { variant } = Astro.props;
-const Tag = variant === 'nav' ? 'a' : 'button';
-const attributes = Astro.props.variant === 'nav'
+const Tag = 'href' in Astro.props ? 'a' : 'button';
+const attributes = 'href' in Astro.props
   ? { href: Astro.props.href }
   : { type: 'submit' as const, disabled: Astro.props.disabled };
 
@@ -15,14 +15,22 @@ const surfaces = {
   nav: 'grain bg-action',
   hero: 'grain bg-sky',
   waitlist: 'dark-section',
+  footer: 'grain bg-mist',
+};
+
+const sizes = {
+  nav: 'min-h-nav px-3 font-caption font-bold sm:px-5.5',
+  hero: 'min-h-control px-7 font-caption text-control font-bold cursor-pointer disabled:cursor-not-allowed',
+  waitlist: 'min-h-control px-7 font-caption text-control font-bold cursor-pointer disabled:cursor-not-allowed',
+  footer: 'min-h-9 px-4 font-sans font-semibold',
 };
 ---
 <Tag
   {...attributes}
   class:list={[
-    'action relative isolate inline-grid place-items-center rounded-full font-caption font-bold',
+    'action relative isolate inline-grid place-items-center rounded-full',
     variant,
-    variant === 'nav' ? 'min-h-nav px-3 sm:px-5.5' : 'min-h-control px-7 text-control cursor-pointer disabled:cursor-not-allowed',
+    sizes[variant],
     variant === 'waitlist' ? 'text-mist' : 'text-ink',
   ]}
 >
@@ -97,7 +105,11 @@ const surfaces = {
     outline: 3px solid var(--color-ink);
     outline-offset: 4px;
   }
-  .nav:focus-visible .surface { outline-color: white; }
+  .nav:focus-visible .surface,
+  .footer:focus-visible .surface { outline-color: white; }
+
+  /* Grow to the right only, so the button stays lined up with the footer links. */
+  .action.footer { --expand: 0.72em; }
 
   .arrow {
     position: absolute;
@@ -118,7 +130,18 @@ const surfaces = {
       translate: calc(0.525em + 2px) -50%;
       opacity: 1;
     }
-    .label { translate: -0.72em; }
+
+    /* Widen the pill for the checkmark, and centre the text and checkmark together in it. */
+    .surface {
+      inset-inline: calc(-1 * var(--expand));
+      translate: var(--offset);
+    }
+    .label { translate: calc(var(--offset) - 0.8125em - 1px); }
+  }
+
+  /* Side by side with the email field, it grows to the right only. */
+  @media (min-width: 32rem) {
+    .action:not(.nav)[data-state='success'] { --expand: 0.625em; }
   }
 
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
@@ -151,9 +174,23 @@ const surfaces = {
     }
 
     .action[data-state='success']:is(:hover, :focus-visible) .label {
-      translate: calc(var(--offset) - 0.72em);
+      translate: calc(var(--offset) - 0.8125em - 1px);
     }
 
     .action:active:not(:disabled) .surface { transform: scale(0.955, 0.925); }
+  }
+
+  /* The pill widens more slowly for the checkmark, with a gentler start so the movement
+     shows. Touch screens get this too. */
+  @media (prefers-reduced-motion: no-preference) {
+    .action[data-state='success'] { --widen: 800ms cubic-bezier(0.45, 0, 0.2, 1); }
+    .action[data-state='success'] .surface {
+      transition: inset-inline var(--widen), translate var(--widen),
+        scale 400ms var(--bounce), transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .action[data-state='success'] .label { transition: translate var(--widen); }
+    .action[data-state='success'] .arrow {
+      transition: width var(--widen), translate var(--widen), opacity 200ms ease-out;
+    }
   }
 </style>

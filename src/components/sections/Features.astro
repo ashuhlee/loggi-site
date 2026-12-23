@@ -24,7 +24,7 @@ const features: Feature[] = [
   {
     title: 'Say it',
     description: 'Busy hands? Just say what you ate and Loggi adds it to your log.',
-    color: 'bg-lime',
+    color: 'faint-squiggles bg-lime',
     icon: microphone,
   },
   {
@@ -64,6 +64,13 @@ const features: Feature[] = [
   section { padding-top: calc(var(--spacing-section) - 1.5rem); }
 
   h2 { letter-spacing: var(--text-hero--letter-spacing); }
+
+  /* A half-clear coat of the card colour over the wavy lines puts them at 50% opacity. */
+  .faint-squiggles {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--color-lime) 50%, transparent) 0 0),
+      url("../../assets/squiggle.svg");
+  }
 
   .badge { mask: url("../../assets/badge.svg") 0 0 / 100% 100%; }
 

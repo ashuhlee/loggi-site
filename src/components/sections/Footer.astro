@@ -1,11 +1,11 @@
 ---
+import ActionButton from '../ui/ActionButton.astro';
 import Brand from '../ui/Brand.astro';
 import Container from '../ui/Container.astro';
 
 const links: { label: string; href: string }[] = [
   { label: 'Features', href: '#features' },
   { label: 'Apple Health', href: '#apple-health' },
-  { label: 'Join the waitlist', href: '#waitlist' },
 ];
 ---
 <!-- Keep the moving footer inside its normal space in the document. -->
@@ -15,11 +15,14 @@ const links: { label: string; href: string }[] = [
       <span aria-hidden="true" class="watermark absolute -z-10 font-watermark text-watermark opacity-68">loggi</span>
       <div class="flex flex-col items-start gap-3.5">
         <Brand />
-        <p class="max-w-tagline leading-tagline font-medium text-footer">Meal logging that sounds like you, alongside your activity and weight.</p>
-        <small class="text-base leading-tagline font-medium text-footer">© 2026 Loggi. All rights reserved.</small>
+        <p class="mt-2.5 max-w-tagline leading-tagline font-medium text-footer">Meal logging that sounds like you, alongside your activity and weight.</p>
+        <small class="text-base leading-tagline font-medium text-copyright">© 2026 Loggi. All rights reserved.</small>
       </div>
       <nav aria-label="Footer" class="flex flex-wrap gap-x-5 font-medium sm:flex-col sm:items-start">
         {links.map(({ label, href }) => <a class="nav-link" href={href}>{label}</a>)}
+        <div class="flex items-center sm:mt-2">
+          <ActionButton variant="footer" href="#waitlist">Join the waitlist</ActionButton>
+        </div>
       </nav>
     </Container>
   </footer>
