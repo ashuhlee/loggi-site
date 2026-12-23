@@ -70,13 +70,13 @@ const features: Feature[] = [
     gsap.set(icons, { scale: 0.75, opacity: 0 });
 
     const observer = new IntersectionObserver((entries) => {
-      const first = entries.find((entry) => entry.isIntersecting);
-      if (!first) return;
+      const arrived = entries.filter((entry) => entry.isIntersecting);
+      if (!arrived.length) return;
 
-      // Icons side by side pop together, one after another. Stacked on a phone,
-      // each waits until it has scrolled into view itself.
-      const row = icons.filter((icon) => waiting.has(icon)
-        && Math.abs(icon.getBoundingClientRect().top - first.boundingClientRect.top) < 40);
+      // Everything that has arrived pops together, one after another, along with any
+      // icon in the same row. Stacked on a phone, the ones further down wait their turn.
+      const row = icons.filter((icon) => waiting.has(icon) && arrived.some((entry) =>
+        Math.abs(icon.getBoundingClientRect().top - entry.target.getBoundingClientRect().top) < 40));
       row.forEach((icon) => {
         waiting.delete(icon);
         observer.unobserve(icon);
