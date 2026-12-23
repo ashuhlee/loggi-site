@@ -7,10 +7,10 @@ import Signup from '../ui/Signup.astro';
   <Container class="hero-layout grid items-center gap-12">
     <div class="mx-auto flex w-full max-w-intro flex-col gap-6">
       <h1 id="hero-title" class="font-hero text-hero text-heading">
-        Say what y<span>o</span>u ate.<br />l<span>o</span>ggi l<span>o</span>gs it.
+        Eat well and move<br />more with loggi
       </h1>
       <p class="max-w-description text-lead font-medium text-muted">
-        Create daily entries by text, voice or photo, and see them next to your activity and weight.
+        Log meals by text, voice or photo, track your weight, and see your daily steps in one place.
       </p>
       <Signup placement="hero" />
       <p class="font-caption text-note text-muted">We'll email you when the beta opens.</p>
@@ -28,8 +28,6 @@ import Signup from '../ui/Signup.astro';
     grid-template-columns: minmax(0, 1fr);
   }
 
-  h1 span { letter-spacing: -0.04em; }
-
   @media (min-width: 60rem) {
     .hero {
       display: grid;
@@ -45,7 +43,7 @@ import Signup from '../ui/Signup.astro';
     }
 
     h1 {
-      font-size: min(5vw, var(--text-hero));
+      font-size: min(4.6875vw, var(--text-hero));
     }
   }
 </style>

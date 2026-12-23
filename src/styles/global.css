@@ -15,7 +15,8 @@
   font-display: swap;
 }
 
-/* The section titles use only the looped l. The hero also uses the swash s and y. */
+/* The section titles use only the looped l. The hero uses every alternate letter
+   except a and o, which fall through to the regular face. */
 @font-face {
   font-family: "Lokeya Loop";
   src: url("../assets/fonts/lokeya-alternate.woff2") format("woff2");
@@ -24,9 +25,9 @@
 }
 
 @font-face {
-  font-family: "Lokeya Swash";
+  font-family: "Lokeya Hero";
   src: url("../assets/fonts/lokeya-alternate.woff2") format("woff2");
-  unicode-range: U+006C, U+0073, U+0079;
+  unicode-range: U+0000-0060, U+0062-006E, U+0070-FFFF;
   font-display: swap;
 }
 
@@ -35,7 +36,7 @@
   --font-caption: "DM Sans Variable", sans-serif;
   --font-display: Lokeya, var(--font-sans);
   --font-title: "Lokeya Loop", var(--font-display);
-  --font-hero: "Lokeya Swash", var(--font-display);
+  --font-hero: "Lokeya Hero", var(--font-display);
   --font-watermark: "Lokeya Alternate", var(--font-display);
 
   --color-ink: #1c1a22;
@@ -66,7 +67,7 @@
   --meal-dot-tile: 99px;
   --meal-dot-opacity: 0.05;
 
-  --text-hero: clamp(2rem, 10.3vw, 4rem);
+  --text-hero: clamp(1.75rem, 9.4vw, 3.75rem);
   --text-hero--line-height: calc(66.5 / 64);
   --text-hero--letter-spacing: -0.02em;
   --text-section: clamp(2rem, 5.5vw, 2.75rem);
