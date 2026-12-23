@@ -10,13 +10,13 @@ const links: { label: string; href: string }[] = [
 ---
 <!-- Keep the moving footer inside its normal space in the document. -->
 <div class="overflow-clip">
-  <footer class="dark-section relative isolate min-h-footer overflow-clip rounded-t-panel px-gutter py-12 sm:py-16">
+  <footer class="dark-section squiggles relative isolate min-h-footer overflow-clip rounded-t-panel px-gutter py-12 sm:py-16">
     <Container class="relative flex flex-col items-start justify-between gap-6 sm:flex-row">
       <span aria-hidden="true" class="watermark absolute -z-10 font-watermark text-watermark opacity-68">loggi</span>
       <div class="flex flex-col items-start gap-3.5">
         <Brand />
         <p class="max-w-tagline leading-tagline font-medium text-footer">Meal logging that sounds like you, alongside your activity and weight.</p>
-        <small class="text-base leading-tagline font-medium text-footer">© 2026 Loggi</small>
+        <small class="text-base leading-tagline font-medium text-footer">© 2026 Loggi. All rights reserved.</small>
       </div>
       <nav aria-label="Footer" class="flex flex-wrap gap-x-5 font-medium sm:flex-col sm:items-start">
         {links.map(({ label, href }) => <a class="nav-link" href={href}>{label}</a>)}

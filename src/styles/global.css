@@ -39,6 +39,7 @@
   --font-watermark: "Lokeya Alternate", var(--font-display);
 
   --color-ink: #1c1a22;
+  --color-heading: #2b2a42;
   --color-muted: #4e4a57;
   --color-caption: #504f56;
   --color-placeholder: #76757b;
@@ -167,6 +168,11 @@
 
 @utility dark-section {
   @apply bg-navy text-mist;
+}
+
+/* The wavy stripes from Figma, drawn under the grain. */
+@utility squiggles {
+  background-image: url("../assets/squiggle.svg");
 }
 
 /* Figma's 1280px wave tiles repeat at their intrinsic size on wider screens. */
