@@ -1,4 +1,5 @@
 ---
+import Analytics from '@vercel/analytics/astro';
 import '../styles/global.css';
 import displayFont from '../assets/fonts/lokeya.woff2?url';
 import alternateFont from '../assets/fonts/lokeya-alternate.woff2?url';
@@ -33,6 +34,7 @@ const previewAlt = 'Loggi. Log meals by text, voice or photo';
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin="anonymous" />
     ))}
     <title>{title}</title>
+    <Analytics />
   </head>
   <body id="top" class="grain">
     <a class="sr-only focus:fixed focus:top-4 focus:left-4 focus:z-10 focus:not-sr-only focus:rounded-full focus:bg-white focus:px-5 focus:py-3" href="#main">
