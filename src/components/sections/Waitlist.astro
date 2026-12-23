@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Container from '../ui/Container.astro';
 import Signup from '../ui/Signup.astro';
 import bookmark from '../../assets/bookmark.svg';
+import mail from '../../assets/waitlist-mail.svg';
 import yellowStar from '../../assets/lemon-star.svg';
 import whiteStar from '../../assets/white-star.svg';
 import Squiggle from '../../assets/waitlist-squiggle.svg';
@@ -28,6 +29,9 @@ import Squiggle from '../../assets/waitlist-squiggle.svg';
           <Squiggle />
         </g>
       </svg>
+    </div>
+    <div aria-hidden="true" class="badge-spot grain absolute -top-6 grid size-16 place-items-center rounded-full bg-lime sm:-top-7 sm:size-19">
+      <Image src={mail} alt="" class="h-auto w-[46%]" />
     </div>
   </Container>
 </section>
@@ -64,7 +68,8 @@ import Squiggle from '../../assets/waitlist-squiggle.svg';
 
   if (bookmark) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      const drop = gsap.fromTo(bookmark, { y: -45 }, {
+      gsap.set(bookmark, { y: -45 });
+      const drop = gsap.to(bookmark, {
         y: 0,
         duration: 1.6,
         delay: 0.2,
@@ -90,4 +95,5 @@ import Squiggle from '../../assets/waitlist-squiggle.svg';
 
 <style>
   .bookmark { left: min(78.73%, 100% - 5rem); }
+  .badge-spot { left: clamp(1rem, 30vw - 6rem, 14.55%); }
 </style>

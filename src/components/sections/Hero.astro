@@ -10,7 +10,7 @@ import Signup from '../ui/Signup.astro';
         Say what y<span>o</span>u ate.<br />l<span>o</span>ggi l<span>o</span>gs it.
       </h1>
       <p class="max-w-description text-lead font-medium text-muted">
-        Log meals by text, voice or photo, and see them next to your daily activity and weight.
+        Create daily entries by text, voice or photo, and see them next to your activity and weight.
       </p>
       <Signup placement="hero" />
       <p class="font-caption text-note text-muted">We'll email you when the beta opens.</p>
@@ -21,7 +21,7 @@ import Signup from '../ui/Signup.astro';
 
 <style>
   .hero {
-    padding-block: var(--spacing-section);
+    padding-block: calc(var(--spacing-section) + 0.75rem);
   }
 
   .hero-layout {
@@ -35,7 +35,7 @@ import Signup from '../ui/Signup.astro';
       display: grid;
       align-items: center;
       min-height: var(--spacing-hero);
-      padding-block: 4rem 5rem;
+      padding-block: 5rem 6rem;
     }
 
     .hero-layout {

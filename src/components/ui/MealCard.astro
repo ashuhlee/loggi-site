@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import check from '../../assets/check.svg';
 import Waveform from '../../assets/waveform.svg';
-import star from '../../assets/hero-star.svg';
+import arrow from '../../assets/hero-arrow.svg';
 import dot from '../../assets/quote-dot.svg';
 
 const foods: { name: string; color: string }[] = [
@@ -11,9 +11,12 @@ const foods: { name: string; color: string }[] = [
   { name: 'Oat latte', color: 'bg-oat' },
 ];
 ---
-<figure aria-label="Example voice log" class="meal mx-auto w-full max-w-meal">
+<figure aria-label="Example voice log" class="meal relative isolate mx-auto w-full max-w-meal">
+  <div aria-hidden="true" class="tab grain absolute -z-10 rounded-full bg-sky"></div>
   <div class="panel grain relative flex flex-col bg-blush text-ink">
-    <Image src={star} alt="" loading="eager" class="absolute -top-7 -left-5 sm:-left-12" />
+    <div aria-hidden="true" class="pointer grain absolute grid place-items-center rounded-full bg-lilac">
+      <Image src={arrow} alt="" loading="eager" class="h-auto w-[1.6875em]" />
+    </div>
     <blockquote class="relative self-end rounded-bubble rounded-br-md bg-white font-medium">
       <span aria-hidden="true">“</span>Two eggs on toast and an oat latte with whipped cream<span aria-hidden="true">”</span>
       <Image src={dot} alt="" loading="eager" class="absolute top-full right-0 mt-3" />
@@ -86,8 +89,28 @@ const foods: { name: string; color: string }[] = [
     container-type: inline-size;
   }
 
-  .panel {
+  /* The card and the shapes around it scale together. */
+  .panel,
+  .tab {
     font-size: clamp(0.8125rem, 3.42cqi, 1rem);
+  }
+
+  .pointer {
+    top: 2.3125em;
+    left: -1.5625em;
+    width: 4em;
+    height: 4em;
+  }
+
+  /* Peeks out from behind the lower right edge of the card. */
+  .tab {
+    right: -1.5em;
+    bottom: 3.625em;
+    width: 3.5em;
+    height: 4.375em;
+  }
+
+  .panel {
     padding: 2.5em 2em;
     gap: 1.75em;
     border-radius: 3em;
@@ -140,6 +163,9 @@ const foods: { name: string; color: string }[] = [
 
   @container (width < 23rem) {
     .panel { padding: 1.75em 1.25em; }
+    /* The bubble spans the card here, so sit the circle on the corner above it. */
+    .pointer { top: -1.5em; left: -0.75em; width: 3em; height: 3em; }
+    .pointer :global(img) { width: 1.3125em; }
     figcaption { padding: 1.25em; }
     li { padding-inline: 0.7em; }
   }
