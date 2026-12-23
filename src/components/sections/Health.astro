@@ -21,7 +21,7 @@ const metrics: { title: string; shape: string }[] = [
       </div>
       <div class="metrics relative w-full max-w-metrics wide:-mr-1.5">
         <Image src={star} alt="" class="absolute -top-6 -left-4 sm:-left-6" />
-        <ul class="grid grid-cols-3 gap-2 text-ink sm:gap-4">
+        <ul data-metrics class="grid grid-cols-3 gap-2 text-ink sm:gap-4">
           {metrics.map(({ title, shape }) => (
             <li class:list={['grain grid aspect-square place-items-center font-display text-label', shape]}>
               {title}
@@ -33,6 +33,34 @@ const metrics: { title: string; shape: string }[] = [
     </Container>
   </div>
 </section>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const metrics = document.querySelector('[data-metrics]');
+
+  if (metrics) {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.set(metrics.children, { scale: 0.75, opacity: 0 });
+      const pop = gsap.to(metrics.children, {
+        scale: 1,
+        opacity: 1,
+        duration: 0.5,
+        stagger: 0.14,
+        ease: 'back.out(1.4)',
+        paused: true,
+      });
+      const enter = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        pop.play();
+        enter.disconnect();
+      }, { rootMargin: '0px 0px -80px' });
+
+      enter.observe(metrics);
+      return () => enter.disconnect();
+    });
+  }
+</script>
 
 <style>
   .metrics { container-type: inline-size; }

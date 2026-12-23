@@ -14,7 +14,7 @@ const foods: { name: string; color: string }[] = [
 <figure aria-label="Example voice log" class="meal relative isolate mx-auto w-full max-w-meal">
   <div aria-hidden="true" class="tab grain absolute -z-10 rounded-full bg-sky"></div>
   <div class="panel grain relative flex flex-col bg-blush text-ink">
-    <div aria-hidden="true" class="pointer grain absolute grid place-items-center rounded-full bg-lilac">
+    <div aria-hidden="true" data-pointer class="pointer grain absolute grid place-items-center rounded-full bg-lilac">
       <Image src={arrow} alt="" loading="eager" class="h-auto w-[1.6875em]" />
     </div>
     <blockquote class="relative self-end rounded-bubble rounded-br-md bg-white font-medium">
@@ -39,6 +39,30 @@ const foods: { name: string; color: string }[] = [
 
 <script>
   import { gsap } from 'gsap';
+
+  const pointer = document.querySelector('[data-pointer]');
+
+  if (pointer) {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.set(pointer, { scale: 0.7, opacity: 0 });
+      const pop = gsap.to(pointer, {
+        scale: 1,
+        opacity: 1,
+        duration: 0.5,
+        delay: 0.2,
+        ease: 'back.out(1.4)',
+        paused: true,
+      });
+      const enter = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        pop.play();
+        enter.disconnect();
+      });
+
+      enter.observe(pointer);
+      return () => enter.disconnect();
+    });
+  }
 
   // Each syllable has a relative emphasis and a duration in seconds.
   const syllables = [
@@ -100,6 +124,11 @@ const foods: { name: string; color: string }[] = [
     left: -1.5625em;
     width: 4em;
     height: 4em;
+  }
+
+  /* Hidden from the first paint, so it does not flash before it pops in. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .pointer { opacity: 0; }
   }
 
   /* Peeks out from behind the lower right edge of the card. */

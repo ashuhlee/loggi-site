@@ -47,7 +47,7 @@ const features: Feature[] = [
     <div class="grid gap-6 md:grid-cols-3">
       {features.map(({ title, description, color, icon }) => (
         <article class:list={['grain rounded-card p-card odd:rotate-1 even:-rotate-1', color]}>
-          <div aria-hidden="true" class="relative mb-6.5 grid size-19 place-items-center">
+          <div aria-hidden="true" data-feature-icon class="relative mb-6.5 grid size-19 place-items-center">
             <!-- The badge art is only a mask here, so the page colour and grain show in its shape. -->
             <span class="badge grain absolute inset-0 bg-paper"></span>
             <Image src={icon} alt="" class="relative" />
@@ -59,6 +59,35 @@ const features: Feature[] = [
     </div>
   </Container>
 </section>
+
+<script>
+  import { gsap } from 'gsap';
+
+  // The same one-time pop as the Apple Health shapes, for each icon and its background.
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const icons = gsap.utils.toArray<HTMLElement>('[data-feature-icon]');
+    const waiting = new Set(icons);
+    gsap.set(icons, { scale: 0.75, opacity: 0 });
+
+    const observer = new IntersectionObserver((entries) => {
+      const first = entries.find((entry) => entry.isIntersecting);
+      if (!first) return;
+
+      // Icons side by side pop together, one after another. Stacked on a phone,
+      // each waits until it has scrolled into view itself.
+      const row = icons.filter((icon) => waiting.has(icon)
+        && Math.abs(icon.getBoundingClientRect().top - first.boundingClientRect.top) < 40);
+      row.forEach((icon) => {
+        waiting.delete(icon);
+        observer.unobserve(icon);
+      });
+      gsap.to(row, { scale: 1, opacity: 1, duration: 0.5, stagger: 0.14, ease: 'back.out(1.4)' });
+    }, { rootMargin: '0px 0px -80px' });
+
+    icons.forEach((icon) => observer.observe(icon));
+    return () => observer.disconnect();
+  });
+</script>
 
 <style>
   section { padding-top: calc(var(--spacing-section) - 1.5rem); }

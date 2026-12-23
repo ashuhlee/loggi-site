@@ -71,14 +71,14 @@ import Squiggle from '../../assets/waitlist-squiggle.svg';
       gsap.set(bookmark, { y: -45 });
       const drop = gsap.to(bookmark, {
         y: 0,
-        duration: 1.6,
-        delay: 0.2,
+        duration: 1.5,
+        delay: 2,
         ease: 'elastic.out(1, 0.45)',
         paused: true,
       });
       const enter = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) drop.play();
-      }, { rootMargin: '0px 0px -80px' });
+      }, { rootMargin: '0px 0px -200px' });
       const leave = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) drop.pause(0);
       });
