@@ -32,11 +32,23 @@ const links: { label: string; href: string }[] = [
   import { gsap } from 'gsap';
 
   const footer = document.querySelector('footer');
+
+  footer?.querySelector('a[href="#waitlist"]')?.addEventListener('click', (event) => {
+    const { button, metaKey, ctrlKey, shiftKey } = event as MouseEvent;
+    const field = document.getElementById('waitlist-email');
+    if (!field || button !== 0 || metaKey || ctrlKey || shiftKey) return;
+
+    event.preventDefault();
+    history.pushState(null, '', '#waitlist');
+    field.focus({ preventScroll: true });
+
+    if (!document.documentElement.classList.contains('lenis')) {
+      document.getElementById('waitlist')?.scrollIntoView();
+    }
+  });
   if (footer) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       const travel = 140;
-      // Sizes are measured only when they change. Reading them on every scroll makes
-      // the browser redo layout, which shows as stutter in Safari.
       let end = 0;
       let height = 1;
       const measure = () => {
