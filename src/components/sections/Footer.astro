@@ -35,11 +35,17 @@ const links: { label: string; href: string }[] = [
   if (footer) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       const travel = 140;
-      const offset = () => {
-        const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-        return travel * gsap.utils.clamp(0, 1, remaining / footer.offsetHeight);
+      // Sizes are measured only when they change. Reading them on every scroll makes
+      // the browser redo layout, which shows as stutter in Safari.
+      let end = 0;
+      let height = 1;
+      const measure = () => {
+        end = document.documentElement.scrollHeight - window.innerHeight;
+        height = footer.offsetHeight;
       };
+      const offset = () => travel * gsap.utils.clamp(0, 1, (end - window.scrollY) / height);
 
+      measure();
       let target = offset();
       gsap.set(footer, { y: target });
       const move = gsap.quickTo(footer, 'y', { duration: 0.75, ease: 'expo.out' });
@@ -50,13 +56,17 @@ const links: { label: string; href: string }[] = [
         move(target);
       };
 
-      const resize = new ResizeObserver(update);
+      const remeasure = () => {
+        measure();
+        update();
+      };
+      const resize = new ResizeObserver(remeasure);
       resize.observe(document.body);
-      window.addEventListener('resize', update);
+      window.addEventListener('resize', remeasure);
       window.addEventListener('scroll', update, { passive: true });
       return () => {
         resize.disconnect();
-        window.removeEventListener('resize', update);
+        window.removeEventListener('resize', remeasure);
         window.removeEventListener('scroll', update);
       };
     });
@@ -64,6 +74,11 @@ const links: { label: string; href: string }[] = [
 </script>
 
 <style>
+  /* Its own layer, so sliding it does not repaint its textures. */
+  @media (prefers-reduced-motion: no-preference) {
+    footer { will-change: transform; }
+  }
+
   .watermark {
     font-size: min(24vw, 18.75rem);
     letter-spacing: -0.04em;
